@@ -27,9 +27,10 @@ typedef struct {
 typedef struct {
     Log log; // Required field. Env binding code uses this to aggregate logs
     unsigned char* observations; // Required. You can use any obs type, but make sure it matches in Python!
-    int* actions; // Required. int* for discrete/multidiscrete, float* for box
+    float* actions; // Required. VecEnv uses float action buffers for all action spaces
     float* rewards; // Required
-    unsigned char* terminals; // Required. We don't yet have truncations as standard yet
+    float* terminals; // Required. We don't yet have truncations as standard yet
+    int num_agents;
     int size; // length of the corridor
     int tick;
 
@@ -42,9 +43,10 @@ typedef struct {
 
 TMaze* allocate_TMaze(TMaze *env) {
     env->observations = calloc(4, sizeof(unsigned char));
-    env->actions = calloc(1, sizeof(int));
+    env->actions = calloc(1, sizeof(float));
     env->rewards = calloc(1, sizeof(float));
-    env->terminals = calloc(1, sizeof(unsigned char));
+    env->terminals = calloc(1, sizeof(float));
+    env->num_agents = 1;
     return env;
 }
 
@@ -99,7 +101,7 @@ void c_step(TMaze* env) {
     env->terminals[0] = 0;
     env->rewards[0] = 0;
 
-    int action = env->actions[0];
+    int action = (int)env->actions[0];
 
     if (env->state == env->size -1) {
         const int left_reward = (env->starting_state == 2) ? 1 : -1;
